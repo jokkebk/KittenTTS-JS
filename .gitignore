@@ -1,0 +1,10 @@
+node_modules/
+.pnpm-store/
+
+packages/*/dist/
+packages/*/node_modules/
+packages/*/.vite/
+
+coverage/
+*.log
+.DS_Store
