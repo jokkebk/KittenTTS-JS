@@ -1,9 +1,9 @@
 import { playAudioPcm, downloadWav } from "./audio";
 import { InferenceEngine } from "./inference";
 import { loadModelArtifacts } from "./model-loader";
-import { chunkText } from "./preprocess";
+import { chunkText, TextPreprocessor } from "./preprocess";
 import { createPhonemizer } from "./phonemizer";
-import { addBoundaryTokens, TextCleaner } from "./tokenizer";
+import { addBoundaryTokens, normalizePhonemesForTokenizer, TextCleaner } from "./tokenizer";
 import { DEFAULT_VOICE_ALIAS, resolveDisplayVoices, resolveVoiceKey } from "./voices";
 import { wavBlobFromPcm } from "./wav";
 import type { CreateOptions, GenerateOptions, VoiceTable } from "./types";
@@ -17,7 +17,8 @@ export class KittenTTSWeb {
     private readonly voices: VoiceTable,
     private readonly voiceAlias: Record<string, string>,
     private readonly speedPriors: Record<string, number>,
-    private readonly voiceNames: string[]
+    private readonly voiceNames: string[],
+    private readonly preprocessor: TextPreprocessor
   ) {}
 
   static async create(opts: CreateOptions = {}): Promise<KittenTTSWeb> {
@@ -44,7 +45,8 @@ export class KittenTTSWeb {
       artifacts.voices,
       voiceAlias,
       artifacts.config.speed_priors ?? {},
-      resolveDisplayVoices(voiceAlias, artifacts.voices)
+      resolveDisplayVoices(voiceAlias, artifacts.voices),
+      new TextPreprocessor({ removePunctuation: false })
     );
   }
 
@@ -61,9 +63,10 @@ export class KittenTTSWeb {
       throw new Error(`Voice '${voiceName}' is not available. Available voices: ${this.getVoices().join(", ")}`);
     }
 
+    const cleanedText = opts.cleanText === false ? text : this.preprocessor.process(text);
     const textCleaner = new TextCleaner();
     const phonemizer = await createPhonemizer();
-    const chunks = chunkText(text);
+    const chunks = chunkText(cleanedText);
 
     if (!chunks.length) {
       return new Float32Array();
@@ -75,11 +78,12 @@ export class KittenTTSWeb {
 
     for (const chunk of chunks) {
       const phonemes = await phonemizer.phonemize(chunk);
-      const tokens = addBoundaryTokens(textCleaner.tokenize(phonemes));
+      const normalizedPhonemes = normalizePhonemesForTokenizer(phonemes);
+      const tokens = addBoundaryTokens(textCleaner.tokenize(normalizedPhonemes));
       const inputIds = BigInt64Array.from(tokens, (value) => BigInt(value));
       const style = pickStyleByTextLength(voiceMatrix, chunk.length);
       const output = await this.engine.run({ inputIds, style, speed });
-      collected.push(output);
+      collected.push(trimChunkTail(output));
     }
 
     return concatFloat32(collected);
@@ -102,6 +106,13 @@ function pickStyleByTextLength(
   const start = rowIndex * voice.cols;
   const end = start + voice.cols;
   return voice.values.slice(start, end);
+}
+
+function trimChunkTail(chunk: Float32Array, trimAmount = 5_000): Float32Array {
+  if (chunk.length <= trimAmount) {
+    return chunk;
+  }
+  return chunk.slice(0, chunk.length - trimAmount);
 }
 
 function concatFloat32(chunks: Float32Array[]): Float32Array {

@@ -1,14 +1,16 @@
 const PAD = "$";
-const PUNCTUATION = ";:,.!?\"' -";
+const PUNCTUATION = ';:,.!?¡¿—…"«»"" ';
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const LETTERS_IPA =
+  "ɑɐɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑʼʴʰʱʲʷˠˤ˞↓↑→↗↘'̩'ᵻ";
 
-const SYMBOLS = `${PAD}${PUNCTUATION}${LETTERS}`;
+const SYMBOLS = [PAD, ...Array.from(PUNCTUATION), ...Array.from(LETTERS), ...Array.from(LETTERS_IPA)];
 
 export class TextCleaner {
   private readonly symbolToId: Map<string, number>;
 
   constructor() {
-    this.symbolToId = new Map(Array.from(SYMBOLS).map((symbol, index) => [symbol, index]));
+    this.symbolToId = new Map(SYMBOLS.map((symbol, index) => [symbol, index]));
   }
 
   tokenize(input: string): number[] {
@@ -21,6 +23,14 @@ export class TextCleaner {
     }
     return out;
   }
+}
+
+export function basicEnglishTokenize(text: string): string[] {
+  return text.match(/[\p{L}\p{M}\p{N}_]+|[^\p{L}\p{M}\p{N}_\s]/gu) ?? [];
+}
+
+export function normalizePhonemesForTokenizer(text: string): string {
+  return basicEnglishTokenize(text).join(" ");
 }
 
 export function addBoundaryTokens(tokens: number[]): number[] {
