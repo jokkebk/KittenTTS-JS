@@ -1,0 +1,242 @@
+:root {
+  --bg: #f4f4ee;
+  --ink: #171a1f;
+  --subtle: #5f6675;
+  --panel: rgba(255, 255, 255, 0.72);
+  --stroke: rgba(16, 19, 24, 0.12);
+  --accent: #ff6b3d;
+  --accent-2: #00758f;
+  --ok: #0d8548;
+  --err: #a62821;
+  --shadow: 0 18px 42px rgba(16, 19, 24, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: radial-gradient(circle at 8% 10%, #ffffff 0, #f8f7f0 26%, #ecebe2 68%, #e2e0d6 100%);
+  font-family: "Avenir Next", "Gill Sans", "Trebuchet MS", sans-serif;
+}
+
+.bg-glow {
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(34px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+
+.bg-glow-a {
+  top: -120px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, #ffc47a, #ff8f66);
+}
+
+.bg-glow-b {
+  left: -80px;
+  bottom: -130px;
+  width: 280px;
+  height: 280px;
+  background: linear-gradient(135deg, #71d6ee, #4b93b3);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 20px 56px;
+  display: grid;
+  gap: 18px;
+  animation: rise 360ms ease-out;
+}
+
+.hero {
+  padding: 12px 4px;
+}
+
+.kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent-2);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin: 4px 0;
+  font-size: clamp(1.9rem, 3.7vw, 2.6rem);
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 0;
+  color: var(--subtle);
+  max-width: 60ch;
+}
+
+.panel {
+  backdrop-filter: blur(10px);
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: #222733;
+}
+
+textarea,
+select,
+input[type="range"] {
+  width: 100%;
+}
+
+textarea,
+select {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fbfbf8;
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea:focus,
+select:focus {
+  outline: 2px solid rgba(255, 107, 61, 0.35);
+  outline-offset: 1px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkbox input {
+  accent-color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 15px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+button:hover:enabled {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+#load-btn,
+#generate-btn {
+  background: linear-gradient(135deg, #ff8f66, var(--accent));
+  color: #ffffff;
+}
+
+#play-btn,
+#download-btn {
+  background: #f3f4f8;
+  color: #1f2630;
+  border-color: rgba(25, 33, 46, 0.18);
+}
+
+.status {
+  margin: 0;
+  color: var(--ok);
+}
+
+.status-error {
+  color: var(--err);
+}
+
+.output h2 {
+  margin: 0 0 10px;
+}
+
+.output dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.output dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(25, 33, 46, 0.16);
+  padding-bottom: 6px;
+}
+
+.output dt {
+  color: var(--subtle);
+}
+
+.output dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+}

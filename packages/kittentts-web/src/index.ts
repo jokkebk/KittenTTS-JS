@@ -2,7 +2,7 @@ import { playAudioPcm, downloadWav } from "./audio";
 import { InferenceEngine } from "./inference";
 import { loadModelArtifacts } from "./model-loader";
 import { chunkText, TextPreprocessor } from "./preprocess";
-import { createPhonemizer } from "./phonemizer";
+import { createPhonemizer, type Phonemizer } from "./phonemizer";
 import { addBoundaryTokens, normalizePhonemesForTokenizer, TextCleaner } from "./tokenizer";
 import { DEFAULT_VOICE_ALIAS, resolveDisplayVoices, resolveVoiceKey } from "./voices";
 import { wavBlobFromPcm } from "./wav";
@@ -18,7 +18,8 @@ export class KittenTTSWeb {
     private readonly voiceAlias: Record<string, string>,
     private readonly speedPriors: Record<string, number>,
     private readonly voiceNames: string[],
-    private readonly preprocessor: TextPreprocessor
+    private readonly preprocessor: TextPreprocessor,
+    private readonly phonemizer: Phonemizer
   ) {}
 
   static async create(opts: CreateOptions = {}): Promise<KittenTTSWeb> {
@@ -40,13 +41,20 @@ export class KittenTTSWeb {
       ...(artifacts.config.voice_aliases ?? {})
     };
 
+    const phonemizer = await createPhonemizer({
+      mode: opts.phonemizerMode,
+      language: opts.phonemizerLanguage,
+      moduleUrl: opts.phonemizerModuleUrl
+    });
+
     return new KittenTTSWeb(
       engine,
       artifacts.voices,
       voiceAlias,
       artifacts.config.speed_priors ?? {},
       resolveDisplayVoices(voiceAlias, artifacts.voices),
-      new TextPreprocessor({ removePunctuation: false })
+      new TextPreprocessor({ removePunctuation: false }),
+      phonemizer
     );
   }
 
@@ -65,7 +73,6 @@ export class KittenTTSWeb {
 
     const cleanedText = opts.cleanText === false ? text : this.preprocessor.process(text);
     const textCleaner = new TextCleaner();
-    const phonemizer = await createPhonemizer();
     const chunks = chunkText(cleanedText);
 
     if (!chunks.length) {
@@ -77,7 +84,7 @@ export class KittenTTSWeb {
     const collected: Float32Array[] = [];
 
     for (const chunk of chunks) {
-      const phonemes = await phonemizer.phonemize(chunk);
+      const phonemes = await this.phonemizer.phonemize(chunk);
       const normalizedPhonemes = normalizePhonemesForTokenizer(phonemes);
       const tokens = addBoundaryTokens(textCleaner.tokenize(normalizedPhonemes));
       const inputIds = BigInt64Array.from(tokens, (value) => BigInt(value));
@@ -96,6 +103,7 @@ export class KittenTTSWeb {
 }
 
 export { playAudioPcm, downloadWav };
+export { wavBlobFromPcm };
 export type { CreateOptions, GenerateOptions };
 
 function pickStyleByTextLength(

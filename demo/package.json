@@ -1,0 +1,7 @@
+{
+  "name": "kittentts-web-demo",
+  "private": true,
+  "scripts": {
+    "serve": "python3 -m http.server 5173 --directory .."
+  }
+}

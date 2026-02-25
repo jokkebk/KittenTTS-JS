@@ -13,9 +13,16 @@ export class InferenceEngine {
     modelSource: string | ArrayBuffer | Uint8Array,
     executionProvider: "webgpu" | "wasm" = "wasm"
   ): Promise<InferenceEngine> {
-    const session = await ort.InferenceSession.create(modelSource, {
+    const sessionOptions: ort.InferenceSession.SessionOptions = {
       executionProviders: [executionProvider]
-    });
+    };
+    const session =
+      typeof modelSource === "string"
+        ? await ort.InferenceSession.create(modelSource, sessionOptions)
+        : await ort.InferenceSession.create(
+            modelSource instanceof ArrayBuffer ? new Uint8Array(modelSource) : modelSource,
+            sessionOptions
+          );
 
     return new InferenceEngine(session);
   }

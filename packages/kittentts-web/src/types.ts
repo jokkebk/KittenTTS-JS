@@ -11,6 +11,10 @@ export type CreateOptions = {
   modelRepo?: string;
   cache?: Cache;
   executionProvider?: "webgpu" | "wasm";
+  retryCount?: number;
+  phonemizerMode?: "auto" | "grapheme" | "espeak";
+  phonemizerLanguage?: string;
+  phonemizerModuleUrl?: string;
 };
 
 export type ModelConfig = {

@@ -20,7 +20,8 @@ function buildResolveUrl(repo: string, filename: string): string {
 export async function loadModelArtifacts(opts: CreateOptions = {}): Promise<ModelArtifacts> {
   const repo = opts.modelRepo ?? DEFAULT_REPO;
   const configUrl = buildResolveUrl(repo, "config.json");
-  const config = await fetchJson<ModelConfig>(configUrl, opts.cache);
+  const retryCount = opts.retryCount ?? 1;
+  const config = await fetchJson<ModelConfig>(configUrl, opts.cache, retryCount);
 
   if (config.type !== "ONNX1" && config.type !== "ONNX2") {
     throw new Error(`Unsupported model type: ${String(config.type)}`);
@@ -30,8 +31,8 @@ export async function loadModelArtifacts(opts: CreateOptions = {}): Promise<Mode
   const voicesUrl = buildResolveUrl(repo, config.voices);
 
   const [modelData, voicesData] = await Promise.all([
-    fetchArrayBuffer(modelUrl, opts.cache),
-    fetchArrayBuffer(voicesUrl, opts.cache)
+    fetchArrayBuffer(modelUrl, opts.cache, retryCount),
+    fetchArrayBuffer(voicesUrl, opts.cache, retryCount)
   ]);
 
   return {
@@ -44,32 +45,56 @@ export async function loadModelArtifacts(opts: CreateOptions = {}): Promise<Mode
   };
 }
 
-async function fetchJson<T>(url: string, cache?: Cache): Promise<T> {
-  const response = await fetchWithCache(url, cache);
+async function fetchJson<T>(url: string, cache?: Cache, retryCount = 1): Promise<T> {
+  const response = await fetchWithCache(url, cache, retryCount);
   return (await response.json()) as T;
 }
 
-async function fetchArrayBuffer(url: string, cache?: Cache): Promise<ArrayBuffer> {
-  const response = await fetchWithCache(url, cache);
+async function fetchArrayBuffer(url: string, cache?: Cache, retryCount = 1): Promise<ArrayBuffer> {
+  const response = await fetchWithCache(url, cache, retryCount);
   return await response.arrayBuffer();
 }
 
-async function fetchWithCache(url: string, cache?: Cache): Promise<Response> {
+async function fetchWithCache(url: string, cache?: Cache, retryCount = 1): Promise<Response> {
   if (cache) {
     const cached = await cache.match(url);
-    if (cached) {
+    if (cached?.ok) {
       return cached;
     }
   }
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch ${url} (${response.status})`);
-  }
+  const response = await fetchWithRetries(url, retryCount);
 
   if (cache) {
     await cache.put(url, response.clone());
   }
 
   return response;
+}
+
+async function fetchWithRetries(url: string, retryCount = 1): Promise<Response> {
+  let attempt = 0;
+  let lastError: unknown;
+  const maxAttempts = Math.max(1, retryCount + 1);
+
+  while (attempt < maxAttempts) {
+    attempt += 1;
+
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        return response;
+      }
+
+      lastError = new Error(`Failed to fetch ${url} (${response.status})`);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (lastError instanceof Error) {
+    throw lastError;
+  }
+
+  throw new Error(`Failed to fetch ${url}`);
 }

@@ -36,7 +36,7 @@ export function resolveDisplayVoices(voiceAlias: Record<string, string>, voiceTa
     .map((entry) => entry[0]);
 
   if (mapped.length) {
-    const preferredOrder = new Map(DEFAULT_VOICE_NAMES.map((voice, idx) => [voice, idx]));
+    const preferredOrder = new Map<string, number>(DEFAULT_VOICE_NAMES.map((voice, idx) => [voice, idx]));
     return mapped.sort((a, b) => (preferredOrder.get(a) ?? Number.MAX_SAFE_INTEGER) - (preferredOrder.get(b) ?? Number.MAX_SAFE_INTEGER));
   }
 
