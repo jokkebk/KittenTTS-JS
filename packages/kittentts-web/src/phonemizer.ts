@@ -46,7 +46,7 @@ class EspeakWasmPhonemizer implements Phonemizer {
   }
 }
 
-const DEFAULT_MODULE_URL = "https://cdn.jsdelivr.net/npm/phonemizer/+esm";
+const DEFAULT_MODULE_URL = "phonemizer";
 const DEFAULT_LANGUAGE = "en-us";
 const moduleCache = new Map<string, Promise<RuntimePhonemize>>();
 

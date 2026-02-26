@@ -18,8 +18,8 @@ function buildResolveUrl(repo: string, filename: string): string {
 }
 
 export async function loadModelArtifacts(opts: CreateOptions = {}): Promise<ModelArtifacts> {
-  const repo = opts.modelRepo ?? DEFAULT_REPO;
-  const configUrl = buildResolveUrl(repo, "config.json");
+  const repo = opts.modelRepo ?? (opts.modelBaseUrl ? `local:${opts.modelBaseUrl}` : DEFAULT_REPO);
+  const configUrl = opts.modelBaseUrl ? buildBaseUrl(opts.modelBaseUrl, "config.json") : buildResolveUrl(repo, "config.json");
   const retryCount = opts.retryCount ?? 1;
   const config = await fetchJson<ModelConfig>(configUrl, opts.cache, retryCount);
 
@@ -27,8 +27,8 @@ export async function loadModelArtifacts(opts: CreateOptions = {}): Promise<Mode
     throw new Error(`Unsupported model type: ${String(config.type)}`);
   }
 
-  const modelUrl = buildResolveUrl(repo, config.model_file);
-  const voicesUrl = buildResolveUrl(repo, config.voices);
+  const modelUrl = opts.modelBaseUrl ? buildBaseUrl(opts.modelBaseUrl, config.model_file) : buildResolveUrl(repo, config.model_file);
+  const voicesUrl = opts.modelBaseUrl ? buildBaseUrl(opts.modelBaseUrl, config.voices) : buildResolveUrl(repo, config.voices);
 
   const [modelData, voicesData] = await Promise.all([
     fetchArrayBuffer(modelUrl, opts.cache, retryCount),
@@ -43,6 +43,12 @@ export async function loadModelArtifacts(opts: CreateOptions = {}): Promise<Mode
     voicesUrl,
     voices: parseVoicesNpz(voicesData)
   };
+}
+
+function buildBaseUrl(baseUrl: string, filename: string): string {
+  const base = baseUrl.replace(/\/+$/, "");
+  const suffix = filename.replace(/^\/+/, "");
+  return `${base}/${suffix}`;
 }
 
 async function fetchJson<T>(url: string, cache?: Cache, retryCount = 1): Promise<T> {

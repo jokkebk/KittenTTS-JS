@@ -9,6 +9,7 @@ export type GenerateOptions = {
 
 export type CreateOptions = {
   modelRepo?: string;
+  modelBaseUrl?: string;
   cache?: Cache;
   executionProvider?: "webgpu" | "wasm";
   retryCount?: number;

@@ -1,7 +1,8 @@
 import { KittenTTSWeb, downloadWav, playAudioPcm, wavBlobFromPcm } from "/packages/kittentts-web/dist/index.js";
 
 const SAMPLE_RATE = 24_000;
-const ESPEAK_MODULE_URL = "https://cdn.jsdelivr.net/npm/phonemizer/+esm";
+const LOCAL_MODEL_ROOT = "/demo/assets/models";
+const LOCAL_PHONEMIZER_MODULE_URL = "/demo/assets/vendor/phonemizer-local.js";
 
 const modelSelect = document.querySelector("#model-select");
 const providerSelect = document.querySelector("#provider-select");
@@ -97,6 +98,7 @@ downloadButton.addEventListener("click", () => {
 
 async function ensureModelLoaded({ forceReload = false } = {}) {
   const modelRepo = modelSelect.value;
+  const modelBaseUrl = `${LOCAL_MODEL_ROOT}/${repoToSlug(modelRepo)}`;
   const provider = providerSelect.value;
   const modelKey = `${modelRepo}:${provider}`;
 
@@ -106,15 +108,21 @@ async function ensureModelLoaded({ forceReload = false } = {}) {
 
   setBusy(true, "Loading model artifacts...");
 
-  const tts = await KittenTTSWeb.create({
-    modelRepo,
-    executionProvider: provider,
-    cache: modelCache,
-    phonemizerMode: "espeak",
-    phonemizerLanguage: "en-us",
-    phonemizerModuleUrl: ESPEAK_MODULE_URL,
-    retryCount: 2
-  });
+  let tts;
+  try {
+    tts = await KittenTTSWeb.create({
+      modelRepo,
+      modelBaseUrl,
+      executionProvider: provider,
+      cache: modelCache,
+      phonemizerMode: "espeak",
+      phonemizerLanguage: "en-us",
+      phonemizerModuleUrl: LOCAL_PHONEMIZER_MODULE_URL,
+      retryCount: 2
+    });
+  } catch (err) {
+    throw new Error(`${renderError(err)}. Run 'pnpm init:models' in the js/ repo to download local model assets.`);
+  }
 
   hydrateVoiceSelect(tts.getVoices());
   instance = tts;
@@ -163,4 +171,8 @@ function renderError(err) {
     return err.message;
   }
   return String(err);
+}
+
+function repoToSlug(repo) {
+  return repo.replace(/\//g, "--").replace(/[^a-zA-Z0-9._-]/g, "_");
 }

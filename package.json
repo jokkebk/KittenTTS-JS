@@ -3,8 +3,10 @@
   "private": true,
   "packageManager": "pnpm@10.0.0",
   "scripts": {
+    "init:models": "node ./scripts/init-models.mjs",
     "build:web": "pnpm --filter @kittentts/web build",
     "build": "pnpm -r build",
+    "demo:local": "pnpm run init:models && pnpm run demo",
     "demo": "pnpm run build:web && python3 -m http.server 5173 --directory .",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"

@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "fflate": "^0.8.2",
+    "phonemizer": "^1.2.1",
     "onnxruntime-web": "^1.22.0"
   },
   "devDependencies": {

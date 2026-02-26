@@ -15,6 +15,11 @@
   - Robust model fetching with optional browser `Cache` and retry support (`retryCount`).
   - Explicit phonemizer mode option (`phonemizerMode`) with current grapheme fallback path.
   - Added eSpeak-WASM phonemizer path with configurable runtime module URL/language.
+  - Added `modelBaseUrl` support so models can be loaded from local static assets (no runtime HF dependency after bootstrap).
+  - Added local asset bootstrap script: `pnpm init:models` (`scripts/init-models.mjs`)
+    - downloads model artifacts into `demo/assets/models/*`
+    - creates local phonemizer wrapper in `demo/assets/vendor/phonemizer-local.js`
+  - Added local `phonemizer` dependency in `@kittentts/web` for offline/local eSpeak runtime module loading.
   - Demo-ready helper export `wavBlobFromPcm`.
   - Demo app scaffold under `js/demo`:
     - `index.html`, `main.js`, `style.css`, `package.json`
@@ -74,6 +79,7 @@ type GenerateOptions = {
 class KittenTTSWeb {
   static async create(opts?: {
     modelRepo?: string;    // default: "KittenML/kitten-tts-nano-0.8-int8"
+    modelBaseUrl?: string; // optional local asset base URL (config/model/voices)
     cache?: Cache;         // optional browser Cache API wrapper
     executionProvider?: "webgpu" | "wasm";
     retryCount?: number;   // optional fetch retry count

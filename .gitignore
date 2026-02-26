@@ -5,6 +5,11 @@ node_modules.bak.*/
 packages/*/dist/
 packages/*/node_modules/
 packages/*/.vite/
+demo/assets/manifest.json
+demo/assets/models/*
+!demo/assets/models/.gitkeep
+demo/assets/vendor/phonemizer-local.js
+!demo/assets/vendor/.gitkeep
 
 coverage/
 *.log
