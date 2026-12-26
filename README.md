@@ -2,6 +2,9 @@
 
 This is an experimental JavaScript/Web port of KittenTTS, built with Codex assistance.
 
+**Status:** finished experiment, no longer maintained. For background, see the blog post
+[KittenTTS browser port with Codex](https://codeandlife.com/2026/02/26/kittentts-browser-port-with-codex/).
+
 - Original project (official): <https://github.com/KittenML/KittenTTS>
 - Product site: <https://kittenml.com>
 - Model hub: <https://huggingface.co/KittenML>
