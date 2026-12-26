@@ -104,7 +104,9 @@ export function chunkText(text: string, maxLen = 400): string[] {
 
   for (const sentence of sentences) {
     const value = sentence.trim();
-    if (!value) {
+    // Sentence splitting can leave isolated closing quotes or dashes behind.
+    // eSpeak returns an empty phoneme list for those punctuation-only chunks.
+    if (!value || !/[\p{L}\p{N}]/u.test(value)) {
       continue;
     }
 

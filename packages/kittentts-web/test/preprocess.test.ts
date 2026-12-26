@@ -13,6 +13,10 @@ describe("preprocess", () => {
     expect(chunks.every((chunk) => chunk.length <= 11)).toBe(true);
   });
 
+  it("drops punctuation-only fragments left by sentence splitting", () => {
+    expect(chunkText('A question? ”')).toEqual(["A question,"]);
+  });
+
   it("normalizes text with contraction and leading decimal handling", () => {
     const preprocessor = new TextPreprocessor({ removePunctuation: false });
     const out = preprocessor.process("I can't pay .5 now. Email me at test@example.com");
